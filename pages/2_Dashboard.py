@@ -1,9 +1,9 @@
-
 import streamlit as st
 
 from app_model.db import connect_database
 from app_model.records import get_all_records
 from app_model.session import require_login
+from app_model.analytics import RepositoryAnalytics
 
 st.set_page_config(page_title="Dashboard", layout="wide")
 require_login()
@@ -31,10 +31,12 @@ if df.empty:
     st.warning("No rows match these filters.")
     st.stop()
 
+analytics = RepositoryAnalytics(df)
+
 c1, c2, c3 = st.columns(3)
-c1.metric("Rows", len(df))
-c2.metric(f"Average {value}", round(df[value].mean(), 2))
-c3.metric(f"Highest {value}", df[value].max())
+c1.metric("Rows", analytics.total_records())
+c2.metric(f"Average {value}", round(analytics.average(value), 2))
+c3.metric(f"Highest {value}", analytics.highest(value))
 
 left, right = st.columns(2)
 left.subheader(f"Rows per {category}")
